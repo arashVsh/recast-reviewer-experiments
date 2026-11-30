@@ -1,0 +1,89 @@
+# RECAST experiment protocol, including the sample limits in Section 4.
+seeds = [11]
+datasets = ["cifar10", "stl10", "svhn"]
+attacks = ["pgd20", "fgsm", "apgd_style", "cw"]
+fractions = [0.01, 0.05, 0.10, 0.25, 1.0]
+variants = ["direct", "target_only", "no_rectifier", "no_source_reference", "recast"]
+
+[[transfers]]
+name = "r18_to_r34"
+source = "resnet18"
+target = "resnet34"
+
+[[transfers]]
+name = "r34_to_r18"
+source = "resnet34"
+target = "resnet18"
+
+[[transfers]]
+name = "r18_to_mobilenet_v2"
+source = "resnet18"
+target = "mobilenet_v2"
+
+[paths]
+data = "data"
+artifacts = "artifacts"
+results = "results/results.json"
+
+[runtime]
+device = "auto"
+batch_size = 128
+workers = 0
+split_seed = 2026
+download = true
+deterministic = true
+max_eval_samples = 1024
+max_classifier_batches_per_epoch = 0
+max_classifier_validation_samples = 0
+minimum_classifier_validation_accuracy = 0.50
+max_detector_batches_per_epoch = 20
+max_detector_validation_samples = 512
+detector_validation_interval = 1
+
+[model]
+node_dim = 128
+graph_layers = 2
+graph_dropout = 0.1
+rectifier_hidden_dim = 64
+rectifier_scale = 0.1
+
+[training]
+classifier_lr = 0.1
+classifier_weight_decay = 0.0005
+detector_lr = 0.0005
+detector_weight_decay = 0.0005
+gradient_clip = 1.0
+adaptation_epochs = 5
+contrastive_weight = 0.1
+contrastive_margin = 1.0
+energy_weight = 0.0001
+energy_margin = 1.0
+
+[training.classifier_epochs]
+cifar10 = 40
+stl10 = 40
+svhn = 80
+
+[training.classifier_epochs_by_model.stl10]
+mobilenet_v2 = 120
+
+[training.source_detector_epochs]
+cifar10 = 10
+stl10 = 10
+svhn = 30
+
+[training.adaptation_epochs_by_dataset]
+cifar10 = 5
+stl10 = 5
+svhn = 30
+
+[attack]
+epsilon = 0.03137254901960784
+step_size = 0.00784313725490196
+train_steps = 10
+validation_steps = 20
+pgd_steps = 20
+apgd_style_steps = 100
+cw_steps = 40
+classifier_weight = 1.0
+detector_weight = 1.0
